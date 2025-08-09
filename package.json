@@ -1,0 +1,14 @@
+{
+	"name": "multi-http",
+	"version": "1.0.0",
+	"description": "Minimal Node.js servers to demo HTTP/1.0, HTTP/1.1, and HTTP/2",
+	"main": "server.js",
+	"type": "module",
+	"scripts": {
+		"start": "node server.js"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {}
+}
