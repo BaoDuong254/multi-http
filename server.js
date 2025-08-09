@@ -6,11 +6,9 @@ import url from "node:url";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
-// ---------- Common handlers ----------
 function handleRoutes(req, res, httpVersion) {
 	const { method, url: reqUrl, headers } = req;
 
-	// Simple router
 	if (reqUrl === "/" && method === "GET") {
 		const body = JSON.stringify({
 			message: "Hello from Node!",
@@ -20,7 +18,6 @@ function handleRoutes(req, res, httpVersion) {
 					? "This is HTTP/2 over TLS (ALPN)"
 					: "This is HTTP/1.x (1.0 or 1.1, depending on client)",
 		});
-		// For 1.x: set headers via res.setHeader; For h2: the wrapper adapts.
 		res.setHeader("content-type", "application/json; charset=utf-8");
 		res.setHeader("x-demo-protocol", `HTTP/${httpVersion}`);
 		res.writeHead(200);
@@ -48,7 +45,6 @@ function handleRoutes(req, res, httpVersion) {
 	}
 
 	if (reqUrl === "/stream" && method === "GET") {
-		// Stream chunked (HTTP/1.1) hoặc data frames (HTTP/2)
 		res.setHeader("content-type", "text/plain; charset=utf-8");
 		res.writeHead(200);
 		const chunks = ["Chunk #1\n", "Chunk #2\n", "Chunk #3\n", "Done.\n"];
@@ -64,14 +60,11 @@ function handleRoutes(req, res, httpVersion) {
 		return;
 	}
 
-	// 404
 	res.writeHead(404, { "content-type": "application/json; charset=utf-8" });
 	res.end(JSON.stringify({ error: "Not found", httpVersion }));
 }
 
-// ---------- HTTP/1.x server (plaintext) ----------
 const httpServer = http.createServer((req, res) => {
-	// req.httpVersion là '1.1' nếu client gửi 1.1; nếu client ép 1.0 -> '1.0'
 	handleRoutes(req, res, req.httpVersion);
 });
 
@@ -80,7 +73,6 @@ httpServer.listen(PORT_HTTP, () => {
 	console.log(`HTTP/1.x server listening on http://localhost:${PORT_HTTP}`);
 });
 
-// ---------- HTTP/2 TLS server with ALPN (h2 + fallback http/1.1) ----------
 const keyPath = path.join(__dirname, "certs", "key.pem");
 const certPath = path.join(__dirname, "certs", "cert.pem");
 if (!fs.existsSync(keyPath) || !fs.existsSync(certPath)) {
@@ -92,11 +84,9 @@ const http2Server = http2.createSecureServer(
 	{
 		key: fs.readFileSync(keyPath),
 		cert: fs.readFileSync(certPath),
-		allowHTTP1: true, // Cho phép client không hỗ trợ h2 fallback về HTTP/1.1 qua TLS
+		allowHTTP1: true,
 	},
 	(req, res) => {
-		// Khi allowHTTP1: true, callback này cũng nhận HTTP/1.1 request (được wrap giống http)
-		// Với HTTP/2, req.httpVersionMajor === 2, req.httpVersion === '2.0'
 		handleRoutes(req, res, req.httpVersion);
 	}
 );
