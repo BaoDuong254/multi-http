@@ -1,4 +1,4 @@
-# Multi-HTTP Project
+# Multi-HTTP
 
 This project provides a simple HTTP server with SSL support and an Nginx reverse proxy setup. It is designed for local development and testing of secure HTTP connections.
 
